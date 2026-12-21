@@ -41,6 +41,8 @@ data class LocalModelsPlatformFeatures(
     val mtp: Boolean = true,
     /** Runtime choice, CPU threads, GPU layers, prompt template and structured JSON. */
     val runtimeTuning: Boolean = true,
+    /** On-device download/selection. False on iOS builds that ship without llama/LiteRT-LM binaries. */
+    val onDeviceModels: Boolean = true,
 )
 
 data class InstalledModelUiItem(

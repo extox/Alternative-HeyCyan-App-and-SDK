@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.fersaiyan.cyanbridge.shared.generated.resources.*
 import com.fersaiyan.cyanbridge.shared.assistant.SpokenFollowUps
@@ -92,9 +96,59 @@ fun AccessibleSettingsScreen(
                     )
                 }
             }
+            if (state.directGeminiAvailable) {
+                SwitchCard(
+                    title = stringResource(Res.string.settings_direct_gemini_enable),
+                    body = stringResource(Res.string.settings_direct_gemini_desc),
+                    checked = state.directGeminiEnabled,
+                    onCheckedChange = actions::setDirectGeminiEnabled,
+                    testTag = "a11y_settings_direct_gemini",
+                )
+                OutlinedTextField(
+                    value = state.directGeminiApiKey,
+                    onValueChange = actions::setDirectGeminiApiKey,
+                    label = { Text(stringResource(Res.string.settings_direct_gemini_api_key)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().testTag("a11y_settings_direct_gemini_api_key"),
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = state.directGeminiTextModel,
+                    onValueChange = actions::setDirectGeminiTextModel,
+                    label = { Text(stringResource(Res.string.settings_direct_gemini_text_model)) },
+                    modifier = Modifier.fillMaxWidth().testTag("a11y_settings_direct_gemini_text_model"),
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = state.directGeminiLiveModel,
+                    onValueChange = actions::setDirectGeminiLiveModel,
+                    label = { Text(stringResource(Res.string.settings_direct_gemini_live_model)) },
+                    modifier = Modifier.fillMaxWidth().testTag("a11y_settings_direct_gemini_live_model"),
+                    singleLine = true,
+                )
+                SwitchCard(
+                    title = stringResource(Res.string.settings_direct_gemini_search),
+                    body = stringResource(Res.string.settings_direct_gemini_search_desc),
+                    checked = state.directGeminiGoogleSearch,
+                    onCheckedChange = actions::setDirectGeminiGoogleSearch,
+                    testTag = "a11y_settings_direct_gemini_search",
+                )
+                BigButton(
+                    stringResource(Res.string.settings_direct_gemini_save),
+                    onClick = actions::saveDirectGemini,
+                    primary = true,
+                    testTag = "a11y_settings_direct_gemini_save",
+                )
+                if (state.directGeminiStatus.isNotBlank()) {
+                    InfoCard(state.directGeminiStatus, testTag = "a11y_settings_direct_gemini_status")
+                }
+            }
             if (AgentProviderType.LOCAL_AGENT in state.availableProviders) {
                 BigButton(
-                    stringResource(Res.string.a11y_settings_local_models),
+                    stringResource(
+                        if (state.localModelsOnDeviceAvailable) Res.string.a11y_settings_local_models
+                        else Res.string.settings_configure_remote_server,
+                    ),
                     onClick = actions::openLocalModels,
                     primary = false,
                     testTag = "a11y_settings_local_models",

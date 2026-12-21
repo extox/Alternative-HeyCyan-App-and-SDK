@@ -68,6 +68,21 @@ object AssistantPrefs {
         val apiKey = string("api_key", "")
     }
 
+    /**
+     * Direct Google Gemini API (user's AI Studio key). The key is in [DirectGeminiSecrets] on
+     * Android and in the iOS Keychain. Search grounding is on by default.
+     */
+    object DirectGemini : PrefsFile("direct_gemini_prefs") {
+        val enabled = boolean("enabled", false)
+        val textModel = string("text_model", "gemini-2.5-flash")
+        val liveModel = string("live_model", "gemini-2.5-flash-native-audio-preview")
+        val googleSearch = boolean("google_search", true)
+    }
+
+    object DirectGeminiSecrets : PrefsFile("direct_gemini_secrets", secure = true) {
+        val apiKey = string("api_key", "")
+    }
+
     /** Glasses voice-question routing (Android reader: ai/router/QuestionRoutingPrefs). */
     object QuestionRouting : PrefsFile("question_routing") {
         /** A QuestionRoutingMode name; unset means SMART. */
@@ -153,6 +168,7 @@ object AssistantPrefs {
 
     val files: List<PrefsFile> = listOf(
         Provider, WakeWord, ImageQuestions, LegacyVisionProfile, Language, GeminiLive,
-        RemoteOpenAi, RemoteOpenAiSecrets, QuestionRouting, VoiceShortcuts, Weather, AiLocation,
+        RemoteOpenAi, RemoteOpenAiSecrets, DirectGemini, DirectGeminiSecrets,
+        QuestionRouting, VoiceShortcuts, Weather, AiLocation,
     )
 }

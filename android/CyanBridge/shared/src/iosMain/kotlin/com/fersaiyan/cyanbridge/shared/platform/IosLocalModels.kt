@@ -263,24 +263,10 @@ object IosLocalModels {
      * Android restarts the onboarding model's download. Nothing happens with a model selected or a download running.
      */
     fun resumeInterruptedDownload() {
-        if (!hasInterruptedDownload) return
-        val id = preferences.getString(KEY_PENDING_DOWNLOAD, "")
-        // The whole file arrived but the app was closed during its check: check it now instead of downloading again.
-        val pending = findEntry(id) ?: storedPendingEntry(id)
-        if (pending != null && NSFileManager.defaultManager.fileExistsAtPath("${pathOf(pending.expectedFilename)}.part")) {
-            PlatformLogger.i(TAG, "Checking the finished download of ${pending.id} the app was closed during")
-            downloadingId = pending.id
-            downloadEntry = pending
-            finishDownload(pending, status = 200, transferFailure = null)
-            return
+        // On-device runtimes are not bundled in this iOS build.
+        if (hasInterruptedDownload) {
+            PlatformLogger.i(TAG, "Skipping interrupted on-device model download; Direct Gemini API is the iOS backend")
         }
-        if (IosRemoteModelSettings.isActive) return
-        preferences.putString(KEY_PENDING_DOWNLOAD, "")
-        preferences.putString(KEY_PENDING_ENTRY, "")
-        if (selectedName != null) return
-        val entry = findEntry(id) ?: return PlatformLogger.i(TAG, "Interrupted download of $id: not in the catalog any more")
-        PlatformLogger.i(TAG, "Restarting the interrupted download of ${entry.id}")
-        startDownload(entry, huggingFaceToken)
     }
 
     // ── Background downloads (Swift ModelDownloadSession) ──
@@ -1379,12 +1365,7 @@ object IosLocalModels {
 
     /** First-run setup's starter model: downloads it unless it is installed (then selects it) or downloading. */
     fun downloadStarter(id: String) {
-        val entry = findEntry(id) ?: return
-        if (entry.expectedFilename in installedFiles()) {
-            if (selectedName == null) preferences.putString(KEY_SELECTED, entry.expectedFilename)
-            return
-        }
-        download(id)
+        PlatformLogger.i(TAG, "Skipping on-device starter download of $id; this iOS build uses Direct Gemini API")
     }
 
     /** Same gate as Android's requestDownload: blockers and warnings are shown before starting. */

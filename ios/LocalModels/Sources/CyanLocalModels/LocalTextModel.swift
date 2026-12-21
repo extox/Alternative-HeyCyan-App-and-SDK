@@ -209,17 +209,8 @@ public enum LocalModelLoader {
     /// [cacheDir]: where LiteRT-LM keeps compiled programs and weight caches between launches (a folder the system does
     /// not empty like the temporary one); nil uses the temporary folder.
     public static func load(path: String, useGpu: Bool, contextTokens: Int, cacheDir: String? = nil) async throws -> LocalTextModel {
-        guard let runtime = LocalModelRuntime.forFile(path) else {
-            throw LocalModelError.unsupportedFile((path as NSString).lastPathComponent)
-        }
-        let gpu = useGpu && gpuAvailable
-        switch runtime {
-        case .llamaCpp:
-            return try await Task.detached(priority: .userInitiated) {
-                try LlamaTextModel(path: path, useGpu: gpu, contextTokens: contextTokens)
-            }.value
-        case .liteRtLm:
-            return try await LiteRtTextModel.load(path: path, useGpu: gpu, contextTokens: contextTokens, cacheDir: cacheDir)
-        }
+        throw LocalModelError.loadFailed(
+            "On-device models are not bundled in this build. Use Direct Gemini API in Settings."
+        )
     }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_direct_gemini_title">Direct Gemini API</string>
+    <string name="settings_direct_gemini_desc">Use your own Google AI Studio key. CyanBridge login and Pro are not required. Glasses questions, photos, chat and Gemini Live go to Google directly.</string>
+    <string name="settings_direct_gemini_enable">Use Direct Gemini API</string>
+    <string name="settings_direct_gemini_api_key">Gemini API key</string>
+    <string name="settings_direct_gemini_text_model">Text and photo model</string>
+    <string name="settings_direct_gemini_live_model">Gemini Live model</string>
+    <string name="settings_direct_gemini_search">Google Search grounding</string>
+    <string name="settings_direct_gemini_search_desc">Lets Gemini search the live web for news, weather, prices and nearby places.</string>
+    <string name="settings_direct_gemini_save">Save Gemini settings</string>
+    <string name="settings_direct_gemini_saved">Direct Gemini settings saved.</string>
+    <string name="settings_configure_remote_server">Configure remote server</string>
+    <string name="i18n_localmodels_on_device_unavailable">On-device models are not included in this iOS build. Use Direct Gemini API in Settings, or a remote OpenAI-compatible server below.</string>
+    <string name="i18n_ios_setup_direct_gemini_title">Set up Direct Gemini API</string>
+    <string name="i18n_ios_setup_direct_gemini_message">This iOS build answers with your Google AI Studio Gemini API key. Open Settings, turn on Direct Gemini API, paste the key, and save. A remote OpenAI-compatible server also works. On-device models are not included.</string>
+</resources>

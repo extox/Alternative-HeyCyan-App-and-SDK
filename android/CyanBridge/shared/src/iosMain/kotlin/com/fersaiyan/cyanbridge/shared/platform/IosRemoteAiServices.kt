@@ -201,7 +201,7 @@ internal object IosOnDeviceTranscriber {
 }
 
 /** Android LocalModelsProvider's message when the Local provider has no model (the chat shows it as a setup step). */
-private suspend fun noLocalModel(): String = getString(Res.string.i18n_ios_models_no_local_model)
+private suspend fun noLocalModel(): String = getString(Res.string.i18n_ios_setup_direct_gemini_message)
 
 /**
  * Routing order (Android 2.6.0: GlassesAssistantRoutingPolicy + AiProviderRouter): Pro (Settings ▸ AI provider is Pro
@@ -211,6 +211,11 @@ private suspend fun noLocalModel(): String = getString(Res.string.i18n_ios_model
  */
 internal class IosRoutedChatAiService(private val relay: ChatAiService) : ChatAiService {
     override suspend fun chat(messages: List<ChatMessage>, model: String?): ChatResponse {
+        if (IosDirectGemini.isActive) {
+            val reply = runCatching { IosDirectGemini.chat(messages) }
+                .getOrElse { "Error: ${it.message ?: "Direct Gemini failed"}" }
+            return ChatResponse(ChatMessage("assistant", reply))
+        }
         if (IosProRouting.isActive) return relay.chat(messages, model ?: IosProSettingsStore.requestsModel)
         val reply = when {
             IosRemoteModelSettings.isActive -> runCatching { IosRemoteOpenAiClient.chat(messages) }
@@ -226,6 +231,10 @@ internal class IosRoutedChatAiService(private val relay: ChatAiService) : ChatAi
 
 internal class IosRoutedImageAiService(private val relay: ImageAiService) : ImageAiService {
     override suspend fun analyzeImage(imageData: ByteArray, prompt: String, mimeType: String): String {
+        if (IosDirectGemini.isActive) {
+            return runCatching { IosDirectGemini.analyzeImage(imageData, prompt, mimeType) }
+                .getOrElse { "Error: ${it.message ?: "Direct Gemini failed"}" }
+        }
         if (IosProRouting.isActive) return IosProRelay.analyzeImage(imageData, prompt, mimeType)
         if (!IosRemoteModelSettings.isActive) {
             if (IosLocalModels.isActive) {
@@ -248,7 +257,7 @@ internal class IosRoutedVoiceAiService : VoiceAiService {
     private val client = RelayClient(IosRelaySettings, IosHttpTransport)
 
     override suspend fun transcribe(audioData: ByteArray, mimeType: String): String {
-        if (IosRemoteModelSettings.isActive || IosLocalModels.isActive) {
+        if (IosDirectGemini.isActive || IosRemoteModelSettings.isActive || IosLocalModels.isActive) {
             return IosOnDeviceTranscriber.transcribe(audioData, mimeType)
         }
         return runCatching { relayTranscribe(audioData, mimeType) }

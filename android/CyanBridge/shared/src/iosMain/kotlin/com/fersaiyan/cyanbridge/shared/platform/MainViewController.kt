@@ -200,7 +200,12 @@ private fun IosCyanBridgeApp(
                 LocalModelsConfigureScreen(
                     state = IosLocalModels.uiState,
                     onAction = IosLocalModels::handle,
-                    features = LocalModelsPlatformFeatures(studioBridge = false, mtp = false, runtimeTuning = false),
+                    features = LocalModelsPlatformFeatures(
+                        studioBridge = false,
+                        mtp = false,
+                        runtimeTuning = false,
+                        onDeviceModels = false,
+                    ),
                     onCatalogSearchQueryChange = IosLocalModels::onCatalogSearchQueryChange,
                 )
             }

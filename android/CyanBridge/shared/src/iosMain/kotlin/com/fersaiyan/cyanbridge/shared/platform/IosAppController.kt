@@ -498,6 +498,7 @@ internal class IosAppController {
         // Settings ▸ Voice profile, when the host registered the LiteRT bridge that runs the speaker model.
         SharedSettingsHooks.voiceProfile = IosVoiceProfileSettings.takeIf { IosVoiceProfile.available }
         IosLocationContext.install()
+        IosDirectGemini.install()
         SharedSettingsHooks.platform = IosSettingsPlatform(
             chatRepository = chatRepository,
             notesRepository = notesRepository,

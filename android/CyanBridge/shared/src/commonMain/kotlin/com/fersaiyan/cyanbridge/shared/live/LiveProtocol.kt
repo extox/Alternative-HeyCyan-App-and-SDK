@@ -176,6 +176,7 @@ object LiveProtocol {
         imagePrompt: String,
         systemPrompt: String,
         tools: List<String> = emptyList(),
+        googleSearch: Boolean = false,
     ): Setup {
         val resumption = buildJsonObject {
             sessionResumptionHandle?.takeIf { it.isNotBlank() }?.let { put("handle", it) }
@@ -218,7 +219,13 @@ object LiveProtocol {
                 putJsonObject("systemInstruction") {
                     putJsonArray("parts") { addJsonObject { put("text", systemInstructionText) } }
                 }
-                LiveTools.declarations(tools)?.let { put("tools", it) }
+                val declared = LiveTools.declarations(tools)
+                if (declared != null || googleSearch) {
+                    putJsonArray("tools") {
+                        declared?.forEach { add(it) }
+                        if (googleSearch) addJsonObject { putJsonObject("googleSearch") {} }
+                    }
+                }
             }
         }
         return Setup(

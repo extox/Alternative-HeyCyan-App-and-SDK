@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_direct_gemini_title">Direct Gemini API</string>
+    <string name="settings_direct_gemini_desc">본인 Google AI Studio 키를 사용합니다. CyanBridge 로그인과 Pro는 필요하지 않습니다. 안경 질문, 사진, 채팅, Gemini Live가 Google로 바로 연결됩니다.</string>
+    <string name="settings_direct_gemini_enable">Direct Gemini API 사용</string>
+    <string name="settings_direct_gemini_api_key">Gemini API 키</string>
+    <string name="settings_direct_gemini_text_model">텍스트·사진 모델</string>
+    <string name="settings_direct_gemini_live_model">Gemini Live 모델</string>
+    <string name="settings_direct_gemini_search">Google 검색 그라운딩</string>
+    <string name="settings_direct_gemini_search_desc">뉴스, 날씨, 가격, 주변 장소처럼 실시간 웹 검색이 필요한 질문에 Gemini가 검색합니다.</string>
+    <string name="settings_direct_gemini_save">Gemini 설정 저장</string>
+    <string name="settings_direct_gemini_saved">Direct Gemini 설정을 저장했습니다.</string>
+    <string name="settings_configure_remote_server">원격 서버 구성</string>
+    <string name="i18n_localmodels_on_device_unavailable">이 iOS 빌드에는 온디바이스 모델이 포함되어 있지 않습니다. 설정의 Direct Gemini API 또는 아래 원격 OpenAI 호환 서버를 사용하세요.</string>
+    <string name="i18n_ios_setup_direct_gemini_title">Direct Gemini API 설정</string>
+    <string name="i18n_ios_setup_direct_gemini_message">이 iOS 빌드는 Google AI Studio Gemini API 키로 답합니다. 설정을 열고 Direct Gemini API를 켠 뒤 키를 붙여 넣고 저장하세요. 원격 OpenAI 호환 서버도 사용할 수 있습니다. 온디바이스 모델은 포함되어 있지 않습니다.</string>
+</resources>

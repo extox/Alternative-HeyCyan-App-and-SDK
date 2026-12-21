@@ -30,7 +30,7 @@ internal object IosLocalModelReadiness {
     fun inputs(): LocalModelReadinessInputs {
         val selected = IosLocalModels.selectedModelName?.takeIf { IosLocalModels.isActive }
         return LocalModelReadinessInputs(
-            remoteBackend = IosRemoteModelSettings.isActive,
+            remoteBackend = IosRemoteModelSettings.isActive || IosDirectGemini.isActive,
             selectedModelId = selected,
             selectedPrepared = true,
             service = phase,

@@ -64,7 +64,7 @@ internal enum class IosPermissionState { NOT_ASKED, ALLOWED, DENIED }
  * host registers, the voice profile its LiteRT bridge (the speaker model).
  */
 internal fun iosOnboardingFeatures() = OnboardingFeatures(
-    localModels = LocalModelRegistry.bridge != null,
+    localModels = false,
     voicePermissions = true,
     pluginsTab = true,
     voiceEnrollment = IosVoiceProfile.available,

@@ -12,6 +12,7 @@
 - All iOS targets use a dynamic framework (`isStatic = false`). The simulator needs it for Skiko compatibility, and the device needs it because `embedAndSignAppleFrameworkForXcode` embeds the framework in `Frameworks/`, where a static archive makes installation fail.
 - Leaves CoreBluetooth, NetworkExtension, Photos, audio, StoreKit, local inference, and QCSDK.framework calls in native adapters.
 - Glasses AI questions can attach the iPhone CoreLocation fix as optional context. See `android/CyanBridge/docs/IOS_AI_LOCATION_CONTEXT.md`.
+- Direct Gemini API (user AI Studio key, no CyanBridge login): see [`DIRECT_GEMINI_SETUP.md`](DIRECT_GEMINI_SETUP.md).
 - A shared `CyanBridgeKMPHost.xcscheme` is tracked in the Xcode project for reproducible CI builds.
 
 The Objective-C QCSDK demo remains protocol evidence. It is not the new app architecture and must not become a second copy of Android's state machines.

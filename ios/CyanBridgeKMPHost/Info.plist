@@ -62,7 +62,7 @@
 		<string>_bonjour._tcp</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>CyanBridge uses your location to tell you the weather when you ask, and to check the glasses' Wi-Fi connection.</string>
+	<string>CyanBridge uses your location to tell you the weather when you ask, to check the glasses' Wi-Fi connection, and to add your current place to AI questions from the glasses.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>CyanBridge uses the microphone for the voice questions and Live conversations you start, through your glasses or iPhone.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

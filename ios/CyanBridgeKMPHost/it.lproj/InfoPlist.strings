@@ -1,7 +1,7 @@
 /* Permission texts shown by iOS (Info.plist usage descriptions). */
 "NSBluetoothAlwaysUsageDescription" = "CyanBridge usa il Bluetooth per trovare i tuoi occhiali e comunicare con essi.";
 "NSLocalNetworkUsageDescription" = "CyanBridge si collega ai tuoi occhiali tramite la loro rete Wi-Fi locale di trasferimento.";
-"NSLocationWhenInUseUsageDescription" = "CyanBridge usa la tua posizione per dirti il meteo quando lo chiedi e per verificare la connessione Wi-Fi degli occhiali.";
+"NSLocationWhenInUseUsageDescription" = "CyanBridge usa la tua posizione per dirti il meteo quando lo chiedi, verificare la connessione Wi-Fi degli occhiali e aggiungere il luogo attuale alle domande IA dagli occhiali.";
 "NSMicrophoneUsageDescription" = "CyanBridge usa il microfono per le domande vocali e le conversazioni Live che avvii, con i tuoi occhiali o con l'iPhone.";
 "NSSpeechRecognitionUsageDescription" = "CyanBridge trasforma in testo le tue domande a voce e ciò che sente il microfono degli occhiali per sottotitoli e note.";
 "NSPhotoLibraryUsageDescription" = "CyanBridge ti permette di allegare foto alle chat.";

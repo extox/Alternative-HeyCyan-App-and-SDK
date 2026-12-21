@@ -7,6 +7,7 @@ import com.fersaiyan.cyanbridge.shared.assistant.LocalAnswerTexts
 import com.fersaiyan.cyanbridge.shared.assistant.VoiceShortcutBook
 import com.fersaiyan.cyanbridge.shared.assistant.VoiceShortcutStorage
 import com.fersaiyan.cyanbridge.shared.assistant.WeatherAnswers
+import com.fersaiyan.cyanbridge.shared.location.LocationFix
 import com.fersaiyan.cyanbridge.shared.prefs.AssistantPrefs
 import com.fersaiyan.cyanbridge.shared.weather.MetNorwayClient
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -15,9 +16,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreLocation.CLAuthorizationStatus
+import platform.CoreLocation.CLGeocoder
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
+import platform.CoreLocation.CLPlacemark
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
@@ -115,10 +118,15 @@ internal object IosLocalAnswers {
 internal object IosLocation {
     private const val FRESH_MS = 10 * 60_000L
     private const val REQUEST_TIMEOUT_MS = 6_000L
+    private const val AI_REQUEST_TIMEOUT_MS = 2_000L
     private const val PERMISSION_TIMEOUT_MS = 30_000L
     private const val POLL_MS = 250L
+    private const val AI_CACHE_MS = 30 * 60_000L
 
     private val waiters = mutableListOf<CompletableDeferred<CLLocation?>>()
+    private val geocoder = CLGeocoder()
+    private var lastFix: LocationFix? = null
+    private var geocodeInFlight = false
 
     private val delegate = object : NSObject(), CLLocationManagerDelegateProtocol {
         override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
@@ -172,6 +180,65 @@ internal object IosLocation {
         return saved() ?: DeviceLocation.Unavailable
     }
 
+    /**
+     * Location for AI questions: never waits on the permission sheet, never throws. A When-In-Use grant is requested
+     * in the foreground when it has not been asked yet; the question continues with the cache or without location.
+     */
+    suspend fun snapshotForAi(): LocationFix? {
+        return try {
+            var status = manager.authorizationStatus
+            if (status == kCLAuthorizationStatusNotDetermined && !IosBackgroundExecution.isInBackground) {
+                manager.requestWhenInUseAuthorization()
+            }
+            status = manager.authorizationStatus
+            if (status != kCLAuthorizationStatusAuthorizedWhenInUse && status != kCLAuthorizationStatusAuthorizedAlways) {
+                return cachedFix()
+            }
+            manager.location?.let { last ->
+                val age = ageMs(last)
+                if (age < FRESH_MS) return remember(last, "fresh")
+            }
+            if (!IosBackgroundExecution.isInBackground) {
+                val fresh = withTimeoutOrNull(AI_REQUEST_TIMEOUT_MS) { requestOnce() }
+                if (fresh != null) return remember(fresh, "fresh")
+            }
+            manager.location?.let { return remember(it, "last known") }
+            cachedFix()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Throwable) {
+            PlatformLogger.w(ASSISTANT_TAG, "Location: AI snapshot failed: ${failure.message}")
+            cachedFix()
+        }
+    }
+
+    /** Last in-memory fix, else the weather cache (2 decimals) when it is still recent enough for AI context. */
+    fun cachedFix(): LocationFix? {
+        lastFix?.let { cached ->
+            val age = (platformCurrentTimeMillis() - cached.capturedAtMs).coerceAtLeast(0L)
+            if (age <= AI_CACHE_MS) return cached.copy(source = if (cached.source == "fresh") "cached" else cached.source)
+        }
+        val status = manager.authorizationStatus
+        if (status == kCLAuthorizationStatusAuthorizedWhenInUse || status == kCLAuthorizationStatusAuthorizedAlways) {
+            manager.location?.let { last ->
+                if (ageMs(last) <= AI_CACHE_MS) return remember(last, "last known")
+            }
+        }
+        val saved = saved() ?: return null
+        if (saved.ageMs > AI_CACHE_MS) return null
+        val place = savedPlace()
+        return LocationFix(
+            latitude = saved.latitude,
+            longitude = saved.longitude,
+            accuracyMeters = null,
+            capturedAtMs = platformCurrentTimeMillis() - saved.ageMs,
+            source = "saved",
+            locality = place?.first,
+            city = place?.second,
+            country = place?.third,
+        )
+    }
+
     private suspend fun requestOnce(): CLLocation? {
         val waiter = CompletableDeferred<CLLocation?>()
         waiters += waiter
@@ -187,7 +254,48 @@ internal object IosLocation {
 
     private fun fix(location: CLLocation, source: String): DeviceLocation.Fix {
         val (latitude, longitude) = location.coordinate.useContents { latitude to longitude }
+        remember(location, source)
         return DeviceLocation.Fix(latitude, longitude, ageMs(location), source)
+    }
+
+    private fun remember(location: CLLocation, source: String): LocationFix {
+        val (latitude, longitude) = location.coordinate.useContents { latitude to longitude }
+        val accuracy = location.horizontalAccuracy.takeIf { it >= 0.0 }
+        val place = savedPlace()
+        val sample = LocationFix(
+            latitude = latitude,
+            longitude = longitude,
+            accuracyMeters = accuracy,
+            capturedAtMs = platformCurrentTimeMillis() - ageMs(location),
+            source = source,
+            locality = place?.first,
+            city = place?.second,
+            country = place?.third,
+        )
+        lastFix = sample
+        save(DeviceLocation.Fix(latitude, longitude, ageMs(location), source))
+        reverseGeocode(location)
+        return sample
+    }
+
+    private fun reverseGeocode(location: CLLocation) {
+        if (geocodeInFlight) return
+        geocodeInFlight = true
+        geocoder.reverseGeocodeLocation(location) { placemarks, _ ->
+            geocodeInFlight = false
+            val mark = placemarks?.firstOrNull() as? CLPlacemark ?: return@reverseGeocodeLocation
+            val locality = mark.subLocality?.takeIf { it.isNotBlank() } ?: mark.thoroughfare?.takeIf { it.isNotBlank() }
+            val city = mark.locality?.takeIf { it.isNotBlank() } ?: mark.administrativeArea?.takeIf { it.isNotBlank() }
+            val country = mark.ISOcountryCode?.takeIf { it.isNotBlank() } ?: mark.country?.takeIf { it.isNotBlank() }
+            AssistantPrefs.AiLocation.lastPlace.set(listOf(locality.orEmpty(), city.orEmpty(), country.orEmpty()).joinToString("|"))
+            lastFix = lastFix?.copy(locality = locality, city = city, country = country)
+        }
+    }
+
+    private fun savedPlace(): Triple<String?, String?, String?>? {
+        val parts = AssistantPrefs.AiLocation.lastPlace.get()?.split('|') ?: return null
+        fun part(index: Int) = parts.getOrNull(index)?.takeIf { it.isNotBlank() }
+        return Triple(part(0), part(1), part(2))
     }
 
     /** Only 2 decimals (about 1 km) are kept, for a question asked with the phone locked. */

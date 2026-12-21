@@ -341,6 +341,10 @@ internal class SharedSettingsScreenActions(
         platform?.setKeepAiReady(enabled)
         update { it.copy(keepAiReady = enabled) }
     }
+    override fun setAttachLocationToAi(enabled: Boolean) {
+        platform?.setAttachLocationToAi(enabled)
+        update { it.copy(attachLocationToAi = enabled) }
+    }
     override fun openGlassesControls() { platform?.openGlassesControls() }
     override fun setVisionAssistanceEnabled(enabled: Boolean) {
         // Stored apart from the other shared settings so an unrelated save never turns UNSET into DISABLED.
@@ -472,6 +476,8 @@ internal fun loadSharedSettings(): SettingsUiState {
         keepAiReadyAvailable = SharedSettingsHooks.platform?.keepAiReadyAvailable ?: false,
         keepAiReady = SharedSettingsHooks.platform?.keepAiReady() ?: true,
         keepAiReadyNotification = false,
+        attachLocationToAiAvailable = SharedSettingsHooks.platform?.attachLocationToAiAvailable ?: false,
+        attachLocationToAi = SharedSettingsHooks.platform?.attachLocationToAi() ?: true,
         // SMART / Classic, as on Android (shadow mode stays a debug-only Android choice).
         questionRoutingAvailable = true,
         questionRoutingMode = QuestionRoutingSetting.mode(),

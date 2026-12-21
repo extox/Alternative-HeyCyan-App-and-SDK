@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">Добавлять геопозицию к вопросам ИИ</string>
+    <string name="settings_attach_location_ai_desc">Добавляет геопозицию iPhone к голосовым вопросам и вопросам по фото с очков, чтобы ответы о местах рядом, погоде и локациях могли её учитывать. Выключите, чтобы не передавать геопозицию в запросы ИИ.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">向 AI 问题附加位置</string>
+    <string name="settings_attach_location_ai_desc">将 iPhone 位置附加到眼镜语音和照片问题，便于回答附近、天气和地点。关闭后 AI 请求不再包含位置。</string>
+</resources>

@@ -157,6 +157,8 @@ class PrefsInventoryTest {
         question_routing/follow_ups BOOLEAN true
         voice_shortcuts/entries STRING null
         weather/last_location STRING null
+        ai_location/attach_to_questions BOOLEAN true
+        ai_location/last_place STRING null
         local_agent_prefs/provider_type STRING null
         local_agent_prefs/glasses_assistant_mode STRING "CUSTOM_AI_PROVIDER" ios=cyanbridge_ios_glasses/assistant_mode
         local_agent_prefs/require_confirmation BOOLEAN true

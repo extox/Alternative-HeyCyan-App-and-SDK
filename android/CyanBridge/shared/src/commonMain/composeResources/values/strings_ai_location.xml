@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">Attach location to AI questions</string>
+    <string name="settings_attach_location_ai_desc">Adds your iPhone location to glasses voice and photo questions so nearby, weather and place answers can use it. Turn off to keep location out of AI requests.</string>
+</resources>

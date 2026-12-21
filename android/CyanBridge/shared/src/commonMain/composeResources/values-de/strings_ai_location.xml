@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">Standort an KI-Fragen anhängen</string>
+    <string name="settings_attach_location_ai_desc">Fügt Sprach- und Fotofragen der Brille den iPhone-Standort hinzu, damit Antworten zu Nähe, Wetter und Orten ihn nutzen können. Ausschalten, damit der Standort nicht in KI-Anfragen steht.</string>
+</resources>

@@ -141,6 +141,16 @@ fun AccessibleSettingsScreen(
                 testTag = "a11y_settings_wake_photo",
             )
 
+            if (state.attachLocationToAiAvailable) {
+                SwitchCard(
+                    title = stringResource(Res.string.settings_attach_location_ai),
+                    body = stringResource(Res.string.settings_attach_location_ai_desc),
+                    checked = state.attachLocationToAi,
+                    onCheckedChange = actions::setAttachLocationToAi,
+                    testTag = "a11y_settings_attach_location_ai",
+                )
+            }
+
             if (voiceCommands != null) {
                 SectionHeading(stringResource(Res.string.a11y_commands_title))
                 BigButton(

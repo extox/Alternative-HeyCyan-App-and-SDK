@@ -11,6 +11,7 @@
 - The iOS adapter now has a CoreBluetooth scan/connect/discovery path, standard battery/firmware characteristic reads, readiness-gated NEHotspotConfiguration hotspot joining, durable JSON-backed repositories, and the glasses `media.config`/file download flow.
 - All iOS targets use a dynamic framework (`isStatic = false`). The simulator needs it for Skiko compatibility, and the device needs it because `embedAndSignAppleFrameworkForXcode` embeds the framework in `Frameworks/`, where a static archive makes installation fail.
 - Leaves CoreBluetooth, NetworkExtension, Photos, audio, StoreKit, local inference, and QCSDK.framework calls in native adapters.
+- Glasses AI questions can attach the iPhone CoreLocation fix as optional context. See `android/CyanBridge/docs/IOS_AI_LOCATION_CONTEXT.md`.
 - A shared `CyanBridgeKMPHost.xcscheme` is tracked in the Xcode project for reproducible CI builds.
 
 The Objective-C QCSDK demo remains protocol evidence. It is not the new app architecture and must not become a second copy of Android's state machines.

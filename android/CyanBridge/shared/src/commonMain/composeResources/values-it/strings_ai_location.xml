@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">Allega la posizione alle domande IA</string>
+    <string name="settings_attach_location_ai_desc">Aggiunge la posizione dell’iPhone alle domande vocali e foto degli occhiali per risposte su dintorni, meteo e luoghi. Disattiva per non inviare la posizione all’IA.</string>
+</resources>

@@ -156,6 +156,7 @@ object IosGeminiLive {
         }
         sessionOpen = true
         mainScope.launch { stoppedDetail = getString(Res.string.i18n_ios_live_stopped) }
+        scope.launch { runCatching { com.fersaiyan.cyanbridge.shared.location.AiLocationContext.blockForQuestion() } }
         val glasses = deviceClass ?: DeviceClass.HEY_CYAN
         // The Live images choice (Glasses ▸ Live images, or accessible Settings ▸ Live mode), as on Android 2.6.0.
         val current = options.copy(vision = LiveVisionChoice.settings(LiveVisionChoice.stored(glasses)))
@@ -229,7 +230,10 @@ object IosGeminiLive {
         return LiveStartRequest(
             language = language,
             imagePrompt = sharedDefaultImageQuestion(),
-            systemPrompt = IosProSettingsStore.systemPrompt,
+            systemPrompt = com.fersaiyan.cyanbridge.shared.location.AiQuestionContext.attachToSystemInstruction(
+                IosProSettingsStore.systemPrompt,
+                com.fersaiyan.cyanbridge.shared.location.AiLocationContext.cachedBlock(),
+            ),
             openingPrompt = openingPrompt?.takeIf { it.isNotBlank() },
             openingImage = openingImage,
             captureOpeningPhoto = captureOpeningPhoto,
@@ -260,7 +264,12 @@ object IosGeminiLive {
                 relayBaseUrl = { IosProAccountPlatform.relayBaseUrl },
                 account = ::signedInAccount,
                 economyPreferred = { AssistantPrefs.GeminiLive.proEconomy.get() },
-                systemPrompt = { IosProSettingsStore.systemPrompt },
+                systemPrompt = {
+                    com.fersaiyan.cyanbridge.shared.location.AiQuestionContext.attachToSystemInstruction(
+                        IosProSettingsStore.systemPrompt,
+                        com.fersaiyan.cyanbridge.shared.location.AiLocationContext.cachedBlock(),
+                    )
+                },
                 // Android 2.6.0's fast path: a stored token with a locally active paid plan (or any
                 // renewal) asks for the Live token at once; /auth/me only when it is refused or unknown.
                 storedAccount = ::storedAccount,

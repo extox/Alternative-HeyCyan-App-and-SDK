@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_attach_location_ai">Adjuntar la ubicación a las preguntas de IA</string>
+    <string name="settings_attach_location_ai_desc">Añade la ubicación del iPhone a las preguntas de voz y foto de las gafas para respuestas cercanas, del tiempo y de lugares. Desactívalo para no enviar la ubicación a la IA.</string>
+</resources>

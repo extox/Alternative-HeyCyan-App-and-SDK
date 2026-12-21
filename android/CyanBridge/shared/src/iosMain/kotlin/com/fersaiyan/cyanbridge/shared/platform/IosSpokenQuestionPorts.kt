@@ -24,6 +24,8 @@ import com.fersaiyan.cyanbridge.shared.assistant.SpokenQuestionSpeech
 import com.fersaiyan.cyanbridge.shared.assistant.SpokenSessionTurn
 import com.fersaiyan.cyanbridge.shared.assistant.SpokenSessionUnavailableException
 import com.fersaiyan.cyanbridge.shared.assistant.WebSearchOutcome
+import com.fersaiyan.cyanbridge.shared.location.AiLocationContext
+import com.fersaiyan.cyanbridge.shared.location.AiQuestionContext
 import com.fersaiyan.cyanbridge.shared.settings.AgentProviderType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -69,7 +71,10 @@ internal class IosSpokenPrompts(
             decisionRoutes = routes,
             extraInstruction = extra,
             spokenMemory = { "" },
-            currentContext = { if (clockInSystem) currentContext() else "" },
+            currentContext = {
+                if (!clockInSystem) ""
+                else AiQuestionContext.spokenTurnNote(currentContext(), AiLocationContext.cachedBlock())
+            },
         ).trimEnd()
     }
 
@@ -88,10 +93,13 @@ internal class IosSpokenPrompts(
     fun localAnswer(extra: String?): String = build(null, extra, clockInSystem = false)
 
     /** The clock line of the user turn, then "Running now: …" while an offered plugin runs (Android: timeInUserTurn). */
-    fun clock(): String = listOfNotNull(
-        currentContext(),
-        plugins?.let { com.fersaiyan.cyanbridge.shared.plugins.PluginVoiceRoutes.runningInstruction(it.running()) },
-    ).joinToString("\n")
+    fun clock(): String = AiQuestionContext.spokenTurnNote(
+        listOfNotNull(
+            currentContext(),
+            plugins?.let { com.fersaiyan.cyanbridge.shared.plugins.PluginVoiceRoutes.runningInstruction(it.running()) },
+        ).joinToString("\n"),
+        AiLocationContext.cachedBlock(),
+    )
 }
 
 /**
@@ -306,6 +314,7 @@ internal class IosProSpokenBrain(
         routeOnly: Boolean,
         onToken: (String) -> Unit,
     ): String {
+        runCatching { AiLocationContext.blockForQuestion() }
         val followUp = session?.continueConversation == true
         if (!followUp) conversation.start(images.firstOrNull())
         val resent = conversation.photo?.takeIf { followUp && images.isEmpty() && fileExists(it) }
@@ -521,6 +530,7 @@ internal class IosLocalSpokenBrain(
         routeOnly: Boolean,
         onToken: (String) -> Unit,
     ): String {
+        runCatching { AiLocationContext.blockForQuestion() }
         val followUp = session?.continueConversation == true
         if (!followUp) conversation.start(images.firstOrNull())
         val resent = conversation.photo?.takeIf { followUp && images.isEmpty() && fileExists(it) }

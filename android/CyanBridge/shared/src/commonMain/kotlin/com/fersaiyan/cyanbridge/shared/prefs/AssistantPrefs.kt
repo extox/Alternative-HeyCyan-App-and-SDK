@@ -141,8 +141,18 @@ object AssistantPrefs {
         val lastLocation = optionalString("last_location")
     }
 
+    /**
+     * Attach the phone's current location to glasses AI questions. On by default; the When-In-Use permission still
+     * gates whether a fix is available. Turning this off omits location from every AI engine.
+     */
+    object AiLocation : PrefsFile("ai_location") {
+        val attachToQuestions = boolean("attach_to_questions", true)
+        /** Last reverse-geocoded place for AI context: "locality|city|country", any part empty. */
+        val lastPlace = optionalString("last_place")
+    }
+
     val files: List<PrefsFile> = listOf(
         Provider, WakeWord, ImageQuestions, LegacyVisionProfile, Language, GeminiLive,
-        RemoteOpenAi, RemoteOpenAiSecrets, QuestionRouting, VoiceShortcuts, Weather,
+        RemoteOpenAi, RemoteOpenAiSecrets, QuestionRouting, VoiceShortcuts, Weather, AiLocation,
     )
 }

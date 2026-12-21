@@ -18,6 +18,7 @@ import com.fersaiyan.cyanbridge.shared.ble.VendorGlassesBridge
 import com.fersaiyan.cyanbridge.shared.ble.VendorGlassesMode
 import com.fersaiyan.cyanbridge.shared.ble.awaitAiSpeakMode
 import com.fersaiyan.cyanbridge.shared.ble.awaitModeAccepted
+import com.fersaiyan.cyanbridge.shared.location.AiLocationContext
 import com.fersaiyan.cyanbridge.shared.ui.sharedDefaultImageQuestion
 
 /** Speech recognition and synthesis for the glasses assistant on iOS. */
@@ -106,12 +107,15 @@ internal class IosAssistantBrain(
         } else if (IosFreeCloud.isActive) {
             IosFreeCloud.onQuestionStarting()
         }
+        // Warm a location fix while the user is still speaking; failures stay silent.
+        runCatching { AiLocationContext.blockForQuestion() }
     }
 
-    override suspend fun answerImage(image: ByteArray, question: String, onToken: (String) -> Unit): String =
-        if (useLocalModel) {
+    override suspend fun answerImage(image: ByteArray, question: String, onToken: (String) -> Unit): String {
+        val asked = AiLocationContext.attachToUserText(question)
+        return if (useLocalModel) {
             IosQuestionLatency.step("model request: photo + question (on-device)")
-            IosLocalModels.describeImage(image, question, firstTokenMarked(onToken))
+            IosLocalModels.describeImage(image, asked, firstTokenMarked(onToken))
         } else if (IosFreeCloud.relayAnswers) {
             // Pro (and free cloud) streams the answer (Android 2.6.0 ImageQuestionFlow); a whole reply still gets the apology rule.
             val free = !IosProRouting.isActive
@@ -121,7 +125,7 @@ internal class IosAssistantBrain(
             IosQuestionLatency.step("model request: photo (${image.size} bytes) + question (${if (free) "free cloud" else "Pro"}, streamed)")
             var streamed = false
             val forward = firstTokenMarked(onToken)
-            IosProRelay.analyzeImage(image, question, "image/jpeg") { delta ->
+            IosProRelay.analyzeImage(image, asked, "image/jpeg") { delta ->
                 streamed = true
                 forward(delta)
             }.let { reply ->
@@ -130,13 +134,14 @@ internal class IosAssistantBrain(
         } else {
             // Like Android's relay answers: an empty or "please upload the image" reply becomes a short apology.
             IosQuestionLatency.step("model request: photo (${image.size} bytes) + question (cloud)")
-            imageAiService.analyzeImage(image, question).let { reply ->
+            imageAiService.analyzeImage(image, asked).let { reply ->
                 if (reply.startsWith("Error:")) reply else VisionReplyPolicy.relayReply(reply, detectVisionFailure = true).spoken
             }
         }.also { IosQuestionLatency.mark(QuestionLatencyStage.FIRST_TOKEN) }
+    }
 
     override suspend fun answerText(question: String, onToken: (String) -> Unit): String {
-        val messages = listOf(ChatMessage("user", question))
+        val messages = listOf(ChatMessage("user", AiLocationContext.attachToUserText(question)))
         IosQuestionLatency.step("model request: question" + if (useLocalModel) " (on-device)" else if (IosFreeCloud.isActive) " (free cloud)" else " (cloud)")
         return if (useLocalModel) {
             IosLocalModels.chat(messages, onToken = firstTokenMarked(onToken))
@@ -154,7 +159,7 @@ internal class IosAssistantBrain(
      */
     override suspend fun answerTextWithInstruction(question: String, instruction: String, onToken: (String) -> Unit): String {
         if (useLocalModel) return answerText(question, onToken)
-        val messages = listOf(ChatMessage("system", instruction), ChatMessage("user", question))
+        val messages = listOf(ChatMessage("system", instruction), ChatMessage("user", AiLocationContext.attachToUserText(question)))
         val free = IosFreeCloud.isActive
         IosQuestionLatency.step("model request: question with the SMART instruction (${if (free) "free cloud" else "cloud"})")
         val reply = if (IosFreeCloud.relayAnswers) {

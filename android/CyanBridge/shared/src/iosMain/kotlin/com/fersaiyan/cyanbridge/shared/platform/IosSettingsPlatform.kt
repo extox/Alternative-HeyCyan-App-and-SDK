@@ -67,6 +67,14 @@ class IosSettingsPlatform(
 
     override fun setKeepAiReady(enabled: Boolean) = IosModelResidency.setEnabled(enabled)
 
+    override val attachLocationToAiAvailable: Boolean get() = true
+
+    override fun attachLocationToAi(): Boolean =
+        com.fersaiyan.cyanbridge.shared.prefs.AssistantPrefs.AiLocation.attachToQuestions.get()
+
+    override fun setAttachLocationToAi(enabled: Boolean) =
+        com.fersaiyan.cyanbridge.shared.prefs.AssistantPrefs.AiLocation.attachToQuestions.set(enabled)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var pickerDelegate: DocumentPickerDelegate? = null
     private val backup by lazy { IosLocalDataBackup(chatRepository, notesRepository, meetingRecorder) }

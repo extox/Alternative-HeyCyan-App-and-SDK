@@ -74,6 +74,14 @@ interface SharedSettingsPlatform {
     fun keepAiReady(): Boolean = true
 
     fun setKeepAiReady(enabled: Boolean) = Unit
+
+    /** Settings ▸ attach the phone location to glasses AI questions (iOS CoreLocation). */
+    val attachLocationToAiAvailable: Boolean get() = false
+
+    fun attachLocationToAi(): Boolean = true
+
+    fun setAttachLocationToAi(enabled: Boolean) = Unit
+
     /** Settings ▸ Glasses controls (the controls guide); hosts without it leave this false. */
     val glassesControlsAvailable: Boolean get() = false
 

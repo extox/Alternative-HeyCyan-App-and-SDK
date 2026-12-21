@@ -120,6 +120,9 @@ data class SettingsUiState(
     val keepAiReady: Boolean = true,
     /** The description mentions the notification of Android's glasses service; iOS has none. */
     val keepAiReadyNotification: Boolean = true,
+    /** Attach the phone location to glasses AI questions (iOS). */
+    val attachLocationToAiAvailable: Boolean = false,
+    val attachLocationToAi: Boolean = true,
     /** SHADOW is a diagnostics mode, offered only in debug builds. */
     val shadowRoutingAvailable: Boolean = false,
     /** Voice enrollment is Android-only for now; hosts without it leave this false. */
@@ -170,6 +173,7 @@ interface SettingsScreenActions {
     fun stopMeetingCapture()
     fun setQuestionRoutingMode(mode: QuestionRoutingMode) = Unit
     fun setKeepAiReady(enabled: Boolean) = Unit
+    fun setAttachLocationToAi(enabled: Boolean) = Unit
     fun openVoiceEnrollment() = Unit
     fun deleteVoiceProfile() = Unit
     fun setAnswerOnlyMyVoice(enabled: Boolean) = Unit
@@ -739,6 +743,30 @@ private fun QuestionRoutingContent(state: SettingsUiState, actions: SettingsScre
                 )
             }
             Switch(checked = state.keepAiReady, onCheckedChange = null)
+        }
+    }
+    if (state.attachLocationToAiAvailable) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .testTag("settings_attach_location_ai")
+                .toggleable(
+                    value = state.attachLocationToAi,
+                    role = Role.Switch,
+                    onValueChange = actions::setAttachLocationToAi,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(Res.string.settings_attach_location_ai), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(Res.string.settings_attach_location_ai_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = state.attachLocationToAi, onCheckedChange = null)
         }
     }
     if (!state.voiceProfileAvailable) return

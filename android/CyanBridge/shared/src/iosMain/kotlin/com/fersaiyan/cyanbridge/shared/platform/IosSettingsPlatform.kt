@@ -75,6 +75,10 @@ class IosSettingsPlatform(
     override fun setAttachLocationToAi(enabled: Boolean) =
         com.fersaiyan.cyanbridge.shared.prefs.AssistantPrefs.AiLocation.attachToQuestions.set(enabled)
 
+    override val directGeminiAvailable: Boolean get() = true
+
+    override val localModelsOnDeviceAvailable: Boolean get() = false
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var pickerDelegate: DocumentPickerDelegate? = null
     private val backup by lazy { IosLocalDataBackup(chatRepository, notesRepository, meetingRecorder) }

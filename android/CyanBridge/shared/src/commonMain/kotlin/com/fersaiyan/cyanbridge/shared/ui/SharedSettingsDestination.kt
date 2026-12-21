@@ -345,6 +345,27 @@ internal class SharedSettingsScreenActions(
         platform?.setAttachLocationToAi(enabled)
         update { it.copy(attachLocationToAi = enabled) }
     }
+    override fun setDirectGeminiEnabled(enabled: Boolean) = update { it.copy(directGeminiEnabled = enabled) }
+    override fun setDirectGeminiApiKey(key: String) = update { it.copy(directGeminiApiKey = key) }
+    override fun setDirectGeminiTextModel(model: String) = update { it.copy(directGeminiTextModel = model) }
+    override fun setDirectGeminiLiveModel(model: String) = update { it.copy(directGeminiLiveModel = model) }
+    override fun setDirectGeminiGoogleSearch(enabled: Boolean) = update { it.copy(directGeminiGoogleSearch = enabled) }
+    override fun saveDirectGemini() {
+        val state = currentState()
+        com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.save(
+            com.fersaiyan.cyanbridge.shared.ai.DirectGeminiConfig(
+                enabled = state.directGeminiEnabled,
+                apiKey = state.directGeminiApiKey,
+                textModel = state.directGeminiTextModel,
+                liveModel = state.directGeminiLiveModel,
+                googleSearch = state.directGeminiGoogleSearch,
+            ),
+        )
+        scope.launch {
+            val saved = getString(Res.string.settings_direct_gemini_saved)
+            update { it.copy(directGeminiStatus = saved) }
+        }
+    }
     override fun openGlassesControls() { platform?.openGlassesControls() }
     override fun setVisionAssistanceEnabled(enabled: Boolean) {
         // Stored apart from the other shared settings so an unrelated save never turns UNSET into DISABLED.
@@ -483,6 +504,13 @@ internal fun loadSharedSettings(): SettingsUiState {
         questionRoutingMode = QuestionRoutingSetting.mode(),
         // Settings ▸ Glasses controls (the controls guide).
         glassesControlsAvailable = SharedSettingsHooks.platform?.glassesControlsAvailable ?: false,
+        directGeminiAvailable = SharedSettingsHooks.platform?.directGeminiAvailable ?: false,
+        directGeminiEnabled = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.enabled,
+        directGeminiApiKey = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.apiKey,
+        directGeminiTextModel = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.textModel,
+        directGeminiLiveModel = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.liveModel,
+        directGeminiGoogleSearch = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.googleSearch,
+        localModelsOnDeviceAvailable = SharedSettingsHooks.platform?.localModelsOnDeviceAvailable ?: true,
     )
 }
 

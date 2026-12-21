@@ -41,18 +41,16 @@ internal object IosAssistantSetupGate {
     private const val TAG = "AssistantSetupGate"
 
     fun blockingIssue(kind: IosQuestionKind): IosAssistantSetupIssue? {
+        if (IosDirectGemini.isActive) return null
         if (IosProRouting.isActive) return null
         if (IosRemoteModelSettings.isActive) return null
         // 2.6.1 free cloud: no usable on-device model and no plan -> the relay's free daily questions answer (IosFreeCloud).
         if (IosFreeCloud.isActive) return null
-        readinessIssue(IosLocalModelReadiness.current())?.let { return it }
-        if (!IosLocalModels.isActive) return readinessIssue(LocalModelReadiness.NotSelected)
-        if (kind == IosQuestionKind.VOICE || IosLocalModels.selectedSeesPhotos) return null
+        // This iOS build stubs on-device LLM runtimes, so glasses questions ask for Direct Gemini or a remote server.
         return IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_image_model_title,
-            message = Res.string.i18n_ios_setup_image_model_message,
-            actionLabel = Res.string.i18n_ios_setup_open_local_models,
-            noPhotoModel = true,
+            title = Res.string.i18n_ios_setup_direct_gemini_title,
+            message = Res.string.i18n_ios_setup_direct_gemini_message,
+            actionLabel = null,
         )
     }
 
@@ -91,51 +89,11 @@ internal object IosAssistantSetupGate {
 
     private suspend fun announce(issue: IosAssistantSetupIssue, kind: IosQuestionKind, source: String) {
         PlatformLogger.i(TAG, "Question blocked ($source, $kind): ${issue.readiness ?: issue.title.key}; telling the glasses")
-        val cue = issue.spokenCue(platformLanguageTag()) ?: return
+        val cue = issue.spokenCue(platformLanguageTag())
+            ?: getString(issue.message, *issue.messageArgs.toTypedArray())
         PlatformLogger.i(TAG, "Setup cue: $cue")
         IosChatPlatform.useSpeechPlaybackRoute()
         IosChatPlatform.speak(cue)
         IosChatPlatform.releaseAudioSession()
-    }
-
-    private fun readinessIssue(readiness: LocalModelReadiness): IosAssistantSetupIssue? = when (readiness) {
-        LocalModelReadiness.Ready -> null
-        LocalModelReadiness.NotSelected -> IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_local_models_title,
-            message = Res.string.i18n_ios_setup_local_models_message,
-            actionLabel = Res.string.i18n_ios_setup_open_local_models,
-            readiness = readiness,
-        )
-        is LocalModelReadiness.Downloading -> IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_downloading_title,
-            message = if (readiness.percent != null) {
-                Res.string.i18n_ios_setup_downloading_percent_message
-            } else {
-                Res.string.i18n_ios_setup_downloading_message
-            },
-            actionLabel = Res.string.i18n_ios_setup_open_local_models,
-            readiness = readiness,
-            messageArgs = listOfNotNull(readiness.percent),
-        )
-        LocalModelReadiness.Verifying, LocalModelReadiness.Preparing -> IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_almost_ready_title,
-            message = Res.string.i18n_ios_setup_almost_ready_message,
-            actionLabel = Res.string.i18n_ios_setup_open_local_models,
-            readiness = readiness,
-        )
-        is LocalModelReadiness.Failed -> IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_download_failed_title,
-            message = Res.string.i18n_ios_setup_download_failed_message,
-            actionLabel = Res.string.i18n_ios_setup_open_local_models,
-            readiness = readiness,
-            messageArgs = listOf(readiness.reason),
-        )
-        // Android's action opens the Pro plans; iOS shows them in Settings ▸ Subscription.
-        LocalModelReadiness.Unsupported -> IosAssistantSetupIssue(
-            title = Res.string.i18n_ios_setup_unsupported_title,
-            message = Res.string.i18n_ios_setup_unsupported_message,
-            actionLabel = null,
-            readiness = readiness,
-        )
     }
 }

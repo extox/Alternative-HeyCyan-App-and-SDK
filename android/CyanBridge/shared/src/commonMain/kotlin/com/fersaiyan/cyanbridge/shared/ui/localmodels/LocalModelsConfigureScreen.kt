@@ -91,7 +91,7 @@ fun LocalModelsConfigureScreen(
     accessible: Boolean = AccessibleMode.isOn,
 ) {
     var showAllOptions by rememberSaveable { mutableStateOf(false) }
-    if (accessible && !showAllOptions) {
+    if (accessible && !showAllOptions && features.onDeviceModels) {
         AccessibleLocalModelsScreen(state, onAction, onShowAllOptions = { showAllOptions = true })
         return
     }
@@ -136,7 +136,18 @@ fun LocalModelsConfigureScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
+            if (!features.onDeviceModels) {
+                item {
+                    ScreenCard(stringResource(Res.string.i18n_localmodels_title), hero = true) {
+                        Text(
+                            stringResource(Res.string.i18n_localmodels_on_device_unavailable),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+
+            if (features.onDeviceModels) item {
                 ScreenCard(stringResource(Res.string.i18n_localmodels_current_model), hero = true) {
                     Text(state.engineStatus, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (state.deviceSummary.isNotBlank()) SupportingText(state.deviceSummary)
@@ -180,7 +191,7 @@ fun LocalModelsConfigureScreen(
                 }
             }
 
-            state.weakPhone?.let { weak ->
+            if (features.onDeviceModels) state.weakPhone?.let { weak ->
                 item {
                     ScreenCard(weak.title) {
                         SupportingText(weak.text)
@@ -199,7 +210,7 @@ fun LocalModelsConfigureScreen(
                 }
             }
 
-            item {
+            if (features.onDeviceModels) item {
                 ScreenCard(stringResource(Res.string.i18n_localmodels_performance)) {
                     val generation = state.generation
                     ChoiceField(
@@ -238,7 +249,7 @@ fun LocalModelsConfigureScreen(
                 }
             }
 
-            item {
+            if (features.onDeviceModels) item {
                 ScreenCard(stringResource(Res.string.i18n_localmodels_assistant_behavior)) {
                     Text(
                         stringResource(Res.string.i18n_localmodels_system_prompt_help),
@@ -262,7 +273,7 @@ fun LocalModelsConfigureScreen(
                 }
             }
 
-            item {
+            if (features.onDeviceModels) item {
                 ExpandableCard(
                     title = stringResource(Res.string.i18n_localmodels_curated_models),
                     expanded = state.catalogExpanded,

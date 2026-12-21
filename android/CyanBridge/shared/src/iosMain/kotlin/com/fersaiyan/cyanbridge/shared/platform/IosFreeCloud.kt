@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.fersaiyan.cyanbridge.localmodels.catalog.LocalModelCatalogEntry
 import com.fersaiyan.cyanbridge.shared.ai.FreeCloudFollowup
 import com.fersaiyan.cyanbridge.shared.ai.RelayErrorClassifier
 import com.fersaiyan.cyanbridge.shared.ai.RelaySettings
@@ -22,9 +21,6 @@ import kotlinx.coroutines.launch
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
-import platform.Foundation.NSNumber
-import platform.Foundation.NSNumberFormatter
-import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.NSTimeZone
 import platform.Foundation.localTimeZone
 import platform.Foundation.timeZoneForSecondsFromGMT
@@ -54,6 +50,7 @@ internal object IosFreeCloud {
         get() = runCatching {
             !IosProRouting.isActive &&
                 !IosRemoteModelSettings.isActive &&
+                !IosDirectGemini.isActive &&
                 FreeCloudFallback.routes(IosLocalModelReadiness.current(), weakPhoneChoice = null, limitReachedToday())
         }.getOrDefault(false)
 
@@ -211,27 +208,8 @@ internal object IosFreeCloudOffer {
         offer = Offer(limitReached, offeredModels())
     }
 
-    /** Gemma 4 E2B when this iPhone can run it, else Qwen 0.8B when it can (FreeCloudFallback.offeredModelIds). */
-    private fun offeredModels(): List<FreeCloudOfferModel> {
-        fun entry(id: String): LocalModelCatalogEntry? = IosModelCatalog.curated.firstOrNull { it.id == id }
-        return FreeCloudFallback.offeredModelIds { id -> entry(id)?.let(::runsHere) == true }
-            .mapNotNull { id -> entry(id)?.let { FreeCloudOfferModel(it.id, gigabytes(it.sizeBytes)) } }
-    }
-
-    /** Android assesses without the download's free-space headroom: the RAM decides (unknown RAM counts as enough). */
-    private fun runsHere(entry: LocalModelCatalogEntry): Boolean {
-        val ram = IosDeviceCapability.ramGb
-        return !entry.sourceUrl.isNullOrBlank() && (ram <= 0.0 || ram >= entry.minRamGb)
-    }
-
-    private fun gigabytes(bytes: Long): String {
-        val formatter = NSNumberFormatter()
-        formatter.numberStyle = NSNumberFormatterDecimalStyle
-        formatter.minimumFractionDigits = 1u
-        formatter.maximumFractionDigits = 1u
-        formatter.locale = NSLocale(localeIdentifier = platformLanguageTag().replace('-', '_'))
-        return formatter.stringFromNumber(NSNumber(double = bytes / 1_000_000_000.0)) ?: "${(bytes / 100_000_000L) / 10.0}"
-    }
+    /** On-device models are not bundled in this iOS build, so the free-cloud offer never lists a download. */
+    private fun offeredModels(): List<FreeCloudOfferModel> = emptyList()
 
     fun closeSubscription() {
         subscriptionOpen = false

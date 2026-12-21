@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.fersaiyan.cyanbridge.shared.generated.resources.*
 import com.fersaiyan.cyanbridge.shared.accessibility.AccessibleMode
@@ -140,6 +141,16 @@ data class SettingsUiState(
     val mediaSyncFlow: GlassesSyncFlow? = null,
     /** The glasses controls guide (Android-only for now); hosts without it leave this false. */
     val glassesControlsAvailable: Boolean = false,
+    /** Direct Gemini API (user key, no CyanBridge login). iOS shows this; Android leaves it off. */
+    val directGeminiAvailable: Boolean = false,
+    val directGeminiEnabled: Boolean = false,
+    val directGeminiApiKey: String = "",
+    val directGeminiTextModel: String = "gemini-2.5-flash",
+    val directGeminiLiveModel: String = "gemini-2.5-flash-native-audio-preview",
+    val directGeminiGoogleSearch: Boolean = true,
+    val directGeminiStatus: String = "",
+    /** Hide on-device model download/selection (iOS stub build). */
+    val localModelsOnDeviceAvailable: Boolean = true,
 )
 
 /** Platform-owned effects stay in the platform layer; this composable only renders state and dispatches intent. */
@@ -181,6 +192,12 @@ interface SettingsScreenActions {
     fun setVisionAssistanceEnabled(enabled: Boolean) = Unit
     fun setMediaSyncFlow(flow: GlassesSyncFlow?) = Unit
     fun openGlassesControls() = Unit
+    fun setDirectGeminiEnabled(enabled: Boolean) = Unit
+    fun setDirectGeminiApiKey(key: String) = Unit
+    fun setDirectGeminiTextModel(model: String) = Unit
+    fun setDirectGeminiLiveModel(model: String) = Unit
+    fun setDirectGeminiGoogleSearch(enabled: Boolean) = Unit
+    fun saveDirectGemini() = Unit
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalResourceApi::class)
@@ -618,6 +635,9 @@ private fun AiAutomationContent(state: SettingsUiState, actions: SettingsScreenA
             Text(localizedProviderLabel(type), style = MaterialTheme.typography.bodyMedium)
         }
     }
+    if (state.directGeminiAvailable) {
+        DirectGeminiSettingsContent(state, actions)
+    }
     if (state.taskerIntegrationsAvailable) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -630,7 +650,12 @@ private fun AiAutomationContent(state: SettingsUiState, actions: SettingsScreenA
                     .testTag("settings_local_models"),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text(stringResource(Res.string.settings_configure_local_models))
+                Text(
+                    stringResource(
+                        if (state.localModelsOnDeviceAvailable) Res.string.settings_configure_local_models
+                        else Res.string.settings_configure_remote_server,
+                    ),
+                )
             }
             OutlinedButton(
                 onClick = actions::openTaskerIntegrations,
@@ -648,7 +673,12 @@ private fun AiAutomationContent(state: SettingsUiState, actions: SettingsScreenA
             modifier = Modifier.fillMaxWidth(),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Text(stringResource(Res.string.settings_configure_local_models))
+            Text(
+                stringResource(
+                    if (state.localModelsOnDeviceAvailable) Res.string.settings_configure_local_models
+                    else Res.string.settings_configure_remote_server,
+                ),
+            )
         }
     }
     QuestionRoutingContent(state, actions)
@@ -680,6 +710,97 @@ private fun AiAutomationContent(state: SettingsUiState, actions: SettingsScreenA
 }
 
 @OptIn(ExperimentalResourceApi::class)
+@Composable
+private fun DirectGeminiSettingsContent(state: SettingsUiState, actions: SettingsScreenActions) {
+    Text(
+        text = stringResource(Res.string.settings_direct_gemini_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Text(
+        stringResource(Res.string.settings_direct_gemini_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .testTag("settings_direct_gemini_enable")
+            .toggleable(
+                value = state.directGeminiEnabled,
+                role = Role.Switch,
+                onValueChange = actions::setDirectGeminiEnabled,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(Res.string.settings_direct_gemini_enable),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        Switch(checked = state.directGeminiEnabled, onCheckedChange = null)
+    }
+    OutlinedTextField(
+        value = state.directGeminiApiKey,
+        onValueChange = actions::setDirectGeminiApiKey,
+        label = { Text(stringResource(Res.string.settings_direct_gemini_api_key)) },
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth().testTag("settings_direct_gemini_api_key"),
+        singleLine = true,
+    )
+    OutlinedTextField(
+        value = state.directGeminiTextModel,
+        onValueChange = actions::setDirectGeminiTextModel,
+        label = { Text(stringResource(Res.string.settings_direct_gemini_text_model)) },
+        modifier = Modifier.fillMaxWidth().testTag("settings_direct_gemini_text_model"),
+        singleLine = true,
+    )
+    OutlinedTextField(
+        value = state.directGeminiLiveModel,
+        onValueChange = actions::setDirectGeminiLiveModel,
+        label = { Text(stringResource(Res.string.settings_direct_gemini_live_model)) },
+        modifier = Modifier.fillMaxWidth().testTag("settings_direct_gemini_live_model"),
+        singleLine = true,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .testTag("settings_direct_gemini_search")
+            .toggleable(
+                value = state.directGeminiGoogleSearch,
+                role = Role.Switch,
+                onValueChange = actions::setDirectGeminiGoogleSearch,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(Res.string.settings_direct_gemini_search), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(Res.string.settings_direct_gemini_search_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = state.directGeminiGoogleSearch, onCheckedChange = null)
+    }
+    Button(
+        onClick = actions::saveDirectGemini,
+        modifier = Modifier.fillMaxWidth().testTag("settings_direct_gemini_save"),
+        shapes = ButtonDefaults.shapes(),
+    ) {
+        Text(stringResource(Res.string.settings_direct_gemini_save))
+    }
+    if (state.directGeminiStatus.isNotBlank()) {
+        Text(
+            state.directGeminiStatus,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun QuestionRoutingContent(state: SettingsUiState, actions: SettingsScreenActions) {
     if (state.questionRoutingAvailable) {

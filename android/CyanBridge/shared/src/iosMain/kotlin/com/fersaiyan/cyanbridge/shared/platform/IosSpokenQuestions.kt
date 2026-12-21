@@ -436,7 +436,7 @@ internal object IosSystemSpokenEnvironment : IosSpokenEnvironment {
         proRouting = IosFreeCloud.relayAnswers,
         proQuestionsModel = if (IosProRouting.isActive) IosProSettingsStore.questionsModel else IosFreeCloud.MODEL,
         proModelHearsAudio = IosProRouting.isActive && IosProSpokenModels.questionsModelHearsAudio(),
-        remoteServer = IosRemoteModelSettings.isActive,
+        remoteServer = IosRemoteModelSettings.isActive || IosDirectGemini.isActive,
         localModelActive = IosLocalModels.isActive,
         localModelName = IosLocalModels.selectedModelName,
         localModelLoaded = IosLocalModels.isSelectedModelLoaded,

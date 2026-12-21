@@ -820,6 +820,8 @@ class LiveSessionEngine(
             imagePrompt = request?.imagePrompt.orEmpty(),
             systemPrompt = request?.systemPrompt.orEmpty(),
             tools = settings.tools,
+            googleSearch = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.isActive &&
+                com.fersaiyan.cyanbridge.shared.ai.DirectGeminiSettings.googleSearch,
         )
         // Never log the user's instructions or the resumption handle.
         PlatformLogger.i(

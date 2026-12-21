@@ -142,6 +142,14 @@ def main() -> int:
             "QCSDKDemo must load Objective-C categories from the static vendor archive.",
         )
 
+    local_models = (ROOT / "ios" / "LocalModels" / "Package.swift").read_text(encoding="utf-8")
+    require("llama.xcframework" not in local_models, "LocalModels must not require the uncommitted llama.xcframework.")
+    require("CLiteRTLM.xcframework" not in local_models, "LocalModels must not require the uncommitted CLiteRTLM.xcframework.")
+    require(
+        "openjdk@17" in project,
+        "The Xcode shared-framework script must fall back to Homebrew OpenJDK 17.",
+    )
+
     print("KMP iOS host and device-only QCSDKDemo wiring are structurally valid.")
     return 0
 

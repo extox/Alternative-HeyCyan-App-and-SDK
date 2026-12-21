@@ -259,21 +259,23 @@ object IosGeminiLive {
         val transport = PlatformHttpTransport()
         return LiveSessionEngine(
             scope = engineScope,
-            tokens = LiveTokenClient(
-                transport = transport,
-                relayBaseUrl = { IosProAccountPlatform.relayBaseUrl },
-                account = ::signedInAccount,
-                economyPreferred = { AssistantPrefs.GeminiLive.proEconomy.get() },
-                systemPrompt = {
-                    com.fersaiyan.cyanbridge.shared.location.AiQuestionContext.attachToSystemInstruction(
-                        IosProSettingsStore.systemPrompt,
-                        com.fersaiyan.cyanbridge.shared.location.AiLocationContext.cachedBlock(),
-                    )
-                },
-                // Android 2.6.0's fast path: a stored token with a locally active paid plan (or any
-                // renewal) asks for the Live token at once; /auth/me only when it is refused or unknown.
-                storedAccount = ::storedAccount,
-                languageTag = ::platformLanguageTag,
+            tokens = com.fersaiyan.cyanbridge.shared.ai.DirectGeminiLiveTokenSource(
+                relay = LiveTokenClient(
+                    transport = transport,
+                    relayBaseUrl = { IosProAccountPlatform.relayBaseUrl },
+                    account = ::signedInAccount,
+                    economyPreferred = { AssistantPrefs.GeminiLive.proEconomy.get() },
+                    systemPrompt = {
+                        com.fersaiyan.cyanbridge.shared.location.AiQuestionContext.attachToSystemInstruction(
+                            IosProSettingsStore.systemPrompt,
+                            com.fersaiyan.cyanbridge.shared.location.AiLocationContext.cachedBlock(),
+                        )
+                    },
+                    // Android 2.6.0's fast path: a stored token with a locally active paid plan (or any
+                    // renewal) asks for the Live token at once; /auth/me only when it is refused or unknown.
+                    storedAccount = ::storedAccount,
+                    languageTag = ::platformLanguageTag,
+                ),
             ),
             sockets = IosLiveSocketFactory,
             audio = IosLiveAudio(current.audio, restoreRoute = restoreAudioRoute),

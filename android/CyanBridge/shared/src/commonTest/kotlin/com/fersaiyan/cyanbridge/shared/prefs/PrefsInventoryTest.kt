@@ -140,6 +140,11 @@ class PrefsInventoryTest {
         remote_openai_prefs/enabled BOOLEAN false ios=cyanbridge_remote_openai/enabled
         remote_openai_prefs/studio_bridge_enabled BOOLEAN false
         remote_openai_secrets (secure)/api_key STRING ""
+        direct_gemini_prefs/enabled BOOLEAN false
+        direct_gemini_prefs/text_model STRING "gemini-2.5-flash"
+        direct_gemini_prefs/live_model STRING "gemini-2.5-flash-native-audio-preview"
+        direct_gemini_prefs/google_search BOOLEAN true
+        direct_gemini_secrets (secure)/api_key STRING ""
         question_routing/mode STRING null
         question_routing/web_search_engine STRING null
         question_routing/answer_only_my_voice BOOLEAN true

@@ -90,7 +90,7 @@ internal class IosAssistantBrain(
     private val imageAiService: ImageAiService,
 ) : AssistantBrain {
     private val useLocalModel: Boolean
-        get() = IosLocalModels.isActive && !IosRemoteModelSettings.isActive && !IosFreeCloud.relayAnswers
+        get() = IosLocalModels.isActive && !IosRemoteModelSettings.isActive && !IosDirectGemini.isActive && !IosFreeCloud.relayAnswers
 
     /** The photo answered last: a follow-up about the same photo is no new free cloud question. */
     private var lastImage: ByteArray? = null
@@ -102,6 +102,8 @@ internal class IosAssistantBrain(
         // the day's offer appears (Android GlassesQuestions.warmRelayForQuestion).
         if (useLocalModel) {
             IosLocalModels.preload()
+        } else if (IosDirectGemini.isActive) {
+            // Direct Gemini needs no relay warmup or on-device model.
         } else if (IosProRouting.isActive) {
             IosRelayPrepare.start()
         } else if (IosFreeCloud.isActive) {
@@ -180,7 +182,7 @@ internal class IosAssistantBrain(
      */
     override fun routesTextQuestions(): Boolean =
         SMART_MODEL_ROUTING && !QuestionRoutingSetting.isClassic() && !useLocalModel &&
-            (IosFreeCloud.relayAnswers || !IosRemoteModelSettings.isActive)
+            (IosFreeCloud.relayAnswers || (!IosRemoteModelSettings.isActive && !IosDirectGemini.isActive))
 
     /**
      * Pro: the Questions model answers every glasses question, also a transcribed one (Android

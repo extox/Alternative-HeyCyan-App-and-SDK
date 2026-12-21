@@ -86,6 +86,12 @@ interface SharedSettingsPlatform {
     val glassesControlsAvailable: Boolean get() = false
 
     fun openGlassesControls() = Unit
+
+    /** Direct Gemini API settings (iOS). */
+    val directGeminiAvailable: Boolean get() = false
+
+    /** On-device model download/selection. iOS stub builds leave this false. */
+    val localModelsOnDeviceAvailable: Boolean get() = true
 }
 
 /** One entry of Settings ▸ Language; [label] is SYSTEM_DEFAULT_LANGUAGE_LABEL for the system language. */
